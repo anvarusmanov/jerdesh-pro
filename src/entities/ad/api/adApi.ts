@@ -11,4 +11,9 @@ export const adApi = {
     const { data } = await axiosInstance.get<Ad>(`/ads/${id}`);
     return data;
   },
+
+  create: async (newAd: Omit<Ad, 'id'>): Promise<Ad> => {
+    const { data } = await axiosInstance.post<Ad>('/ads', newAd);
+    return data;
+  },
 };

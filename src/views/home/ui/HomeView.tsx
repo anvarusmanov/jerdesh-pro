@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Search,
   LayoutGrid,
@@ -11,33 +11,54 @@ import {
   PenTool,
   Wallet,
   ChevronRight,
-} from 'lucide-react';
-import { Ad, adApi, AdCard } from '@/entities/ad';
+} from "lucide-react";
+import { Ad, adApi, AdCard } from "@/entities/ad";
+import { Plus } from "lucide-react";
+import { CreateAdModal } from "@/features/create-ad";
 
 const DIRECTIONS = [
-  { name: 'Все курсы', icon: LayoutGrid },
-  { name: 'Программирование', icon: Code2 },
-  { name: 'Маркетинг', icon: Presentation },
-  { name: 'Управление бизнесом', icon: BriefcaseBusiness },
-  { name: 'Цифровой дизайн', icon: PenTool },
-  { name: 'Финансы и бухгалтерия', icon: Wallet },
+  { name: "Все курсы", icon: LayoutGrid },
+  { name: "Программирование", icon: Code2 },
+  { name: "Маркетинг", icon: Presentation },
+  { name: "Управление бизнесом", icon: BriefcaseBusiness },
+  { name: "Цифровой дизайн", icon: PenTool },
+  { name: "Финансы и бухгалтерия", icon: Wallet },
 ];
 
 const PROMO_CARDS = [
-  { title: 'Учиться по подписке Skillbox', count: '50 курсов', accent: 'from-indigo-500 to-purple-600' },
-  { title: 'Мини-курсы', count: '50 курсов', accent: 'from-pink-400 to-violet-500' },
-  { title: 'Начать бесплатно', count: '50 курсов', accent: 'from-cyan-500 to-blue-600' },
-  { title: 'Хиты продаж', count: '50 курсов', accent: 'from-amber-400 to-orange-500' },
+  {
+    title: "Учиться по подписке Skillbox",
+    count: "50 курсов",
+    accent: "from-indigo-500 to-purple-600",
+  },
+  {
+    title: "Мини-курсы",
+    count: "50 курсов",
+    accent: "from-pink-400 to-violet-500",
+  },
+  {
+    title: "Начать бесплатно",
+    count: "50 курсов",
+    accent: "from-cyan-500 to-blue-600",
+  },
+  {
+    title: "Хиты продаж",
+    count: "50 курсов",
+    accent: "from-amber-400 to-orange-500",
+  },
 ];
 
 export function HomeView() {
   const [ads, setAds] = useState<Ad[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [tab, setTab] = useState<'all' | 'connected'>('all');
-  const [selectedCategory, setSelectedCategory] = useState('Все');
-  const [selectedFormat, setSelectedFormat] = useState<'all' | 'ad' | 'test'>('all');
-  const [activeDirection, setActiveDirection] = useState('Все курсы');
+  const [search, setSearch] = useState("");
+  const [tab, setTab] = useState<"all" | "connected">("all");
+  const [selectedCategory, setSelectedCategory] = useState("Все");
+  const [selectedFormat, setSelectedFormat] = useState<"all" | "ad" | "test">(
+    "all",
+  );
+  const [activeDirection, setActiveDirection] = useState("Все курсы");
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     adApi
@@ -47,22 +68,32 @@ export function HomeView() {
         setLoading(false);
       })
       .catch((err) => {
-        console.error('Ошибка загрузки:', err);
+        console.error("Ошибка загрузки:", err);
         setLoading(false);
       });
   }, []);
 
   const filteredAds = ads.filter((item) => {
-    const matchesSearch = item.title.toLowerCase().includes(search.toLowerCase());
-    const matchesTab = tab === 'all' || item.type === 'test';
-    const matchesCategory = selectedCategory === 'Все' || item.category === selectedCategory;
-    const matchesFormat = selectedFormat === 'all' || item.type === selectedFormat;
+    const matchesSearch = item.title
+      .toLowerCase()
+      .includes(search.toLowerCase());
+    const matchesTab = tab === "all" || item.type === "test";
+    const matchesCategory =
+      selectedCategory === "Все" || item.category === selectedCategory;
+    const matchesFormat =
+      selectedFormat === "all" || item.type === selectedFormat;
     const matchesDirection =
-      activeDirection === 'Все курсы' ||
+      activeDirection === "Все курсы" ||
       item.subCategory.toLowerCase().includes(activeDirection.toLowerCase()) ||
       item.category.toLowerCase().includes(activeDirection.toLowerCase());
 
-    return matchesSearch && matchesTab && matchesCategory && matchesFormat && matchesDirection;
+    return (
+      matchesSearch &&
+      matchesTab &&
+      matchesCategory &&
+      matchesFormat &&
+      matchesDirection
+    );
   });
 
   return (
@@ -89,18 +120,22 @@ export function HomeView() {
             <div className="flex items-center bg-gray-100 p-1 rounded-xl text-xs font-medium">
               <button
                 type="button"
-                onClick={() => setTab('all')}
+                onClick={() => setTab("all")}
                 className={`px-3.5 py-1.5 rounded-lg transition cursor-pointer ${
-                  tab === 'all' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-500 hover:text-gray-900'
+                  tab === "all"
+                    ? "bg-white text-gray-900 shadow-xs"
+                    : "text-gray-500 hover:text-gray-900"
                 }`}
               >
                 Все
               </button>
               <button
                 type="button"
-                onClick={() => setTab('connected')}
+                onClick={() => setTab("connected")}
                 className={`px-3.5 py-1.5 rounded-lg transition cursor-pointer ${
-                  tab === 'connected' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-500 hover:text-gray-900'
+                  tab === "connected"
+                    ? "bg-white text-gray-900 shadow-xs"
+                    : "text-gray-500 hover:text-gray-900"
                 }`}
               >
                 Подключенные
@@ -124,7 +159,9 @@ export function HomeView() {
             {/* Селект 2: Фильтрация по формату */}
             <select
               value={selectedFormat}
-              onChange={(e) => setSelectedFormat(e.target.value as 'all' | 'ad' | 'test')}
+              onChange={(e) =>
+                setSelectedFormat(e.target.value as "all" | "ad" | "test")
+              }
               className="px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
             >
               <option value="all">Все форматы</option>
@@ -145,11 +182,13 @@ export function HomeView() {
               <button
                 key={dir.name}
                 type="button"
-                onClick={() => setActiveDirection(isActive ? 'Все курсы' : dir.name)}
+                onClick={() =>
+                  setActiveDirection(isActive ? "Все курсы" : dir.name)
+                }
                 className={`bg-white p-4 h-32 rounded-2xl border text-left flex flex-col justify-between transition cursor-pointer ${
                   isActive
-                    ? 'border-indigo-600 ring-1 ring-indigo-600'
-                    : 'border-gray-100 hover:border-indigo-200'
+                    ? "border-indigo-600 ring-1 ring-indigo-600"
+                    : "border-gray-100 hover:border-indigo-200"
                 }`}
               >
                 <span className="text-xs sm:text-sm font-semibold text-gray-900 leading-snug">
@@ -197,15 +236,27 @@ export function HomeView() {
           <h2 className="text-base font-bold text-gray-900">
             Рекомендуемые программы и объявления ({filteredAds.length})
           </h2>
-          {(selectedCategory !== 'Все' || selectedFormat !== 'all' || activeDirection !== 'Все курсы' || search) && (
+          <button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+            className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Подать объявление</span>
+          </button>
+
+          {(selectedCategory !== "Все" ||
+            selectedFormat !== "all" ||
+            activeDirection !== "Все курсы" ||
+            search) && (
             <button
               type="button"
               onClick={() => {
-                setSelectedCategory('Все');
-                setSelectedFormat('all');
-                setActiveDirection('Все курсы');
-                setSearch('');
-                setTab('all');
+                setSelectedCategory("Все");
+                setSelectedFormat("all");
+                setActiveDirection("Все курсы");
+                setSearch("");
+                setTab("all");
               }}
               className="text-xs font-semibold text-rose-500 hover:underline cursor-pointer"
             >
@@ -217,7 +268,10 @@ export function HomeView() {
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-64 bg-white rounded-2xl animate-pulse border border-gray-100" />
+              <div
+                key={i}
+                className="h-64 bg-white rounded-2xl animate-pulse border border-gray-100"
+              />
             ))}
           </div>
         ) : filteredAds.length > 0 ? (
@@ -232,6 +286,11 @@ export function HomeView() {
           </div>
         )}
       </section>
+      <CreateAdModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onCreated={(createdAd) => setAds((prev) => [createdAd, ...prev])}
+      />
     </div>
   );
 }
