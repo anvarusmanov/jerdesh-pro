@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Globe, User, HelpCircle, LogOut } from "lucide-react";
 import { Suspense, useState, useEffect } from "react";
 import { useAuth, AuthModal } from "@/features/auth";
+import { useFavorites } from "@/entities/ad";
 
 const NAV_ITEMS = [
   { id: "catalog", label: "Каталог", href: "/catalog" },
@@ -13,13 +14,14 @@ const NAV_ITEMS = [
     id: "learning",
     label: "Моё обучение",
     href: "/catalog?tab=learning",
-    badge: 4,
+    hasBadge: true,
   },
 ];
 
 function NavPill() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { favoriteIds } = useFavorites();
   const typeParam = searchParams.get("type");
   const tabParam = searchParams.get("tab");
 
@@ -56,9 +58,9 @@ function NavPill() {
             }`}
           >
             <span>{item.label}</span>
-            {item.badge && (
+            {item.hasBadge && (
               <span className="w-5 h-5 rounded-full bg-[#240046] text-white text-[11px] font-semibold flex items-center justify-center">
-                {item.badge}
+                {favoriteIds.length}
               </span>
             )}
           </Link>
@@ -73,7 +75,6 @@ export function Header() {
     useAuth();
   const [isAuthOpen, setIsAuthOpen] = useState(false);
 
-  // Автоматически открываем окно при первом заходе, если ещё не вошёл и не нажал "Пропустить"
   useEffect(() => {
     if (isLoaded && !user && !isSkipped) {
       setIsAuthOpen(true);

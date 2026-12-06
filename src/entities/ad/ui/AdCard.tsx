@@ -1,9 +1,10 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { Heart, Star, Clock, HelpCircle } from 'lucide-react';
-import { Ad } from '../model/types';
+import { useState } from "react";
+import Link from "next/link";
+import { Heart, Star, Clock, HelpCircle } from "lucide-react";
+import { Ad } from "../model/types";
+import { useFavorites } from '../model/useFavorites';
 
 interface AdCardProps {
   ad: Ad;
@@ -11,8 +12,10 @@ interface AdCardProps {
 
 export function AdCard({ ad }: AdCardProps) {
   const [imgError, setImgError] = useState(false);
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const liked = isFavorite(ad.id);
 
-  if (ad.type === 'test') {
+  if (ad.type === "test") {
     return (
       <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between">
         <div>
@@ -76,14 +79,17 @@ export function AdCard({ ad }: AdCardProps) {
         <div>
           <div className="flex items-center justify-between gap-2 mb-1">
             <span className="text-base font-bold text-gray-900">
-              {ad.price.toLocaleString('ru-RU')} ₽
+              {ad.price.toLocaleString("ru-RU")} ₽
             </span>
             <button
               type="button"
+              onClick={() => toggleFavorite(ad.id)}
               aria-label="В избранное"
-              className="text-gray-400 hover:text-rose-500 transition cursor-pointer"
+              className={`transition cursor-pointer ${
+                liked ? "text-rose-500" : "text-gray-400 hover:text-rose-500"
+              }`}
             >
-              <Heart className="w-4 h-4" />
+              <Heart className={`w-4 h-4 ${liked ? "fill-rose-500" : ""}`} />
             </button>
           </div>
 
