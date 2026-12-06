@@ -15,6 +15,7 @@ import {
 import { Ad, adApi, AdCard } from "@/entities/ad";
 import { Plus } from "lucide-react";
 import { CreateAdModal } from "@/features/create-ad";
+import { useAuth, AuthModal } from "@/features/auth";
 
 const DIRECTIONS = [
   { name: "Все курсы", icon: LayoutGrid },
@@ -59,6 +60,17 @@ export function HomeView() {
   );
   const [activeDirection, setActiveDirection] = useState("Все курсы");
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const { user, loginOrRegister } = useAuth();
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+  const handlePostClick = () => {
+    if (!user) {
+      setIsAuthModalOpen(true);
+    } else {
+      setIsModalOpen(true);
+    }
+  };
 
   useEffect(() => {
     adApi
@@ -238,7 +250,7 @@ export function HomeView() {
           </h2>
           <button
             type="button"
-            onClick={() => setIsModalOpen(true)}
+            onClick={handlePostClick}
             className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
@@ -290,6 +302,15 @@ export function HomeView() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onCreated={(createdAd) => setAds((prev) => [createdAd, ...prev])}
+      />
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onSuccess={(profile) => {
+          loginOrRegister(profile);
+          setIsModalOpen(true); // Сразу открываем создание объявления после входа!
+        }}
+        requireForPost={true}
       />
     </div>
   );
