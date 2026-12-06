@@ -1,31 +1,36 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
-import { Globe, User, HelpCircle, LogOut } from 'lucide-react';
-import { Suspense, useState, useEffect } from 'react';
-import { useAuth, AuthModal } from '@/features/auth';
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Globe, User, HelpCircle, LogOut } from "lucide-react";
+import { Suspense, useState, useEffect } from "react";
+import { useAuth, AuthModal } from "@/features/auth";
 
 const NAV_ITEMS = [
-  { id: 'catalog', label: 'Каталог', href: '/catalog' },
-  { id: 'hr', label: 'HR Кабинет', href: '/catalog?type=test' },
-  { id: 'learning', label: 'Моё обучение', href: '/catalog?tab=learning', badge: 4 },
+  { id: "catalog", label: "Каталог", href: "/catalog" },
+  { id: "hr", label: "HR Кабинет", href: "/catalog?type=test" },
+  {
+    id: "learning",
+    label: "Моё обучение",
+    href: "/catalog?tab=learning",
+    badge: 4,
+  },
 ];
 
 function NavPill() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const typeParam = searchParams.get('type');
-  const tabParam = searchParams.get('tab');
+  const typeParam = searchParams.get("type");
+  const tabParam = searchParams.get("tab");
 
   const activeIndex =
-    tabParam === 'learning'
+    tabParam === "learning"
       ? 2
-      : typeParam === 'test'
-      ? 1
-      : pathname.startsWith('/catalog')
-      ? 0
-      : -1;
+      : typeParam === "test"
+        ? 1
+        : pathname.startsWith("/catalog")
+          ? 0
+          : -1;
 
   return (
     <div className="hidden md:flex items-center bg-gray-100/90 p-1 rounded-full relative">
@@ -45,7 +50,9 @@ function NavPill() {
             key={item.id}
             href={item.href}
             className={`relative z-10 w-[148px] py-2 rounded-full text-sm font-medium flex items-center justify-center gap-2 transition-colors duration-200 ${
-              isActive ? 'text-gray-900 font-semibold' : 'text-gray-600 hover:text-gray-900'
+              isActive
+                ? "text-gray-900 font-semibold"
+                : "text-gray-600 hover:text-gray-900"
             }`}
           >
             <span>{item.label}</span>
@@ -62,7 +69,8 @@ function NavPill() {
 }
 
 export function Header() {
-  const { user, isSkipped, isLoaded, loginOrRegister, skipAuth, logout } = useAuth();
+  const { user, isSkipped, isLoaded, loginOrRegister, skipAuth, logout } =
+    useAuth();
   const [isAuthOpen, setIsAuthOpen] = useState(false);
 
   // Автоматически открываем окно при первом заходе, если ещё не вошёл и не нажал "Пропустить"
@@ -100,14 +108,18 @@ export function Header() {
 
             {user ? (
               <div className="flex items-center gap-2">
-                <div className="flex items-center gap-2.5 pl-3 pr-1.5 py-1 rounded-full border border-indigo-200 bg-white">
+                <Link
+                  href="/profile"
+                  title="Открыть личный кабинет"
+                  className="flex items-center gap-2.5 pl-3 pr-1.5 py-1 rounded-full border border-indigo-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 transition"
+                >
                   <span className="text-xs font-semibold text-gray-800">
                     {user.name} • 250 баллов
                   </span>
                   <div className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center">
                     <User className="w-4 h-4" />
                   </div>
-                </div>
+                </Link>
                 <button
                   type="button"
                   onClick={logout}

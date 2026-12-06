@@ -16,4 +16,13 @@ export const adApi = {
     const { data } = await axiosInstance.post<Ad>('/ads', newAd);
     return data;
   },
+
+  update: async (id: string, updatedAd: Partial<Omit<Ad, 'id'>>): Promise<Ad> => {
+    const { data } = await axiosInstance.put<Ad>(`/ads/${id}`, updatedAd);
+    return data;
+  },
+
+  delete: async (id: string): Promise<void> => {
+    await axiosInstance.delete(`/ads/${id}`);
+  },
 };

@@ -1,64 +1,113 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { X, PlusCircle } from 'lucide-react';
-import { Ad, adApi } from '@/entities/ad';
+import { useState, useEffect } from "react";
+import { X, PlusCircle, Pencil } from "lucide-react";
+import { Ad, adApi } from "@/entities/ad";
 
 interface CreateAdModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onCreated: (ad: Ad) => void;
+  onSaved: (ad: Ad, isEdit: boolean) => void;
+  initialAd?: Ad | null;
+  defaultAuthorName?: string;
+  defaultAuthorPhone?: string;
 }
 
-export function CreateAdModal({ isOpen, onClose, onCreated }: CreateAdModalProps) {
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('Работа');
-  const [subCategory, setSubCategory] = useState('Программирование');
-  const [city, setCity] = useState('Москва');
-  const [metro, setMetro] = useState('');
-  const [price, setPrice] = useState('');
-  const [type, setType] = useState<'ad' | 'test'>('ad');
-  const [description, setDescription] = useState('');
-  const [authorName, setAuthorName] = useState('');
-  const [authorPhone, setAuthorPhone] = useState('');
+export function CreateAdModal({
+  isOpen,
+  onClose,
+  onSaved,
+  initialAd = null,
+  defaultAuthorName = "",
+  defaultAuthorPhone = "",
+}: CreateAdModalProps) {
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("Работа");
+  const [subCategory, setSubCategory] = useState("Программирование");
+  const [city, setCity] = useState("Москва");
+  const [metro, setMetro] = useState("");
+  const [price, setPrice] = useState("");
+  const [type, setType] = useState<"ad" | "test">("ad");
+  const [description, setDescription] = useState("");
+  const [authorName, setAuthorName] = useState("");
+  const [authorPhone, setAuthorPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (initialAd) {
+      setTitle(initialAd.title);
+      setCategory(initialAd.category);
+      setSubCategory(initialAd.subCategory);
+      setCity(initialAd.city);
+      setMetro(initialAd.metro);
+      setPrice(String(initialAd.price || ""));
+      setType(initialAd.type);
+      setDescription(initialAd.description);
+      setAuthorName(initialAd.authorName);
+      setAuthorPhone(initialAd.authorPhone);
+    } else {
+      setTitle("");
+      setCategory("Работа");
+      setSubCategory("Программирование");
+      setCity("Москва");
+      setMetro("");
+      setPrice("");
+      setType("ad");
+      setDescription("");
+      setAuthorName(defaultAuthorName);
+      setAuthorPhone(defaultAuthorPhone);
+    }
+  }, [initialAd, isOpen, defaultAuthorName, defaultAuthorPhone]);
+
   if (!isOpen) return null;
+
+  const isEdit = Boolean(initialAd);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
 
     setSubmitting(true);
-    try {
-      const created = await adApi.create({
-        title: title.trim(),
-        category,
-        subCategory: subCategory.trim() || category,
-        city: city.trim() || 'Москва',
-        metro: metro.trim() || 'Центр',
-        price: type === 'test' ? 0 : Number(price) || 0,
-        type,
-        questionsCount: type === 'test' ? 15 : undefined,
-        durationMinutes: type === 'test' ? 20 : undefined,
-        rating: 5.0,
-        views: 1,
-        isPopular: true,
-        image: '',
-        description: description.trim() || 'Подробности уточняйте по телефону или в чате.',
-        authorName: authorName.trim() || 'Анвар',
-        authorPhone: authorPhone.trim() || '+7 (999) 000-00-00',
-      });
+    const payload: Omit<Ad, "id"> = {
+      title: title.trim(),
+      category,
+      subCategory: subCategory.trim() || category,
+      city: city.trim() || "Москва",
+      metro: metro.trim() || "Центр",
+      price: type === "test" ? 0 : Number(price) || 0,
+      type,
+      questionsCount: type === "test" ? 15 : undefined,
+      durationMinutes: type === "test" ? 20 : undefined,
+      rating: initialAd?.rating ?? 5.0,
+      views: initialAd?.views ?? 1,
+      isPopular: true,
+      image: initialAd?.image ?? "",
+      description:
+        description.trim() || "Подробности уточняйте по телефону или в чате.",
+      authorName: authorName.trim() || "Анвар",
+      authorPhone: authorPhone.trim() || "+7 (999) 000-00-00",
+    };
 
-      onCreated(created);
-      setTitle('');
-      setMetro('');
-      setPrice('');
-      setDescription('');
+    try {
+      if (isEdit && initialAd) {
+        const updated = await adApi.update(initialAd.id, payload);
+        onSaved(updated, true);
+      } else {
+        const created = await adApi.create(payload);
+        const savedIds = JSON.parse(
+          localStorage.getItem("jerdesh_my_ads") || "[]",
+        );
+        localStorage.setItem(
+          "jerdesh_my_ads",
+          JSON.stringify([created.id, ...savedIds]),
+        );
+        onSaved(created, false);
+      }
+
       onClose();
     } catch (err) {
-      console.error('Ошибка при создании объявления:', err);
-      alert('Не удалось сохранить объявление. Проверь соединение с MockAPI.');
+      console.error("Ошибка при сохранении:", err);
+      alert("Не удалось сохранить изменения в MockAPI.");
     } finally {
       setSubmitting(false);
     }
@@ -69,8 +118,14 @@ export function CreateAdModal({ isOpen, onClose, onCreated }: CreateAdModalProps
       <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-xl border border-gray-100 space-y-5 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <PlusCircle className="w-5 h-5 text-indigo-600" />
-            <h2 className="text-lg font-bold text-gray-900">Добавить публикацию</h2>
+            {isEdit ? (
+              <Pencil className="w-5 h-5 text-indigo-600" />
+            ) : (
+              <PlusCircle className="w-5 h-5 text-indigo-600" />
+            )}
+            <h2 className="text-lg font-bold text-gray-900">
+              {isEdit ? "Редактировать объявление" : "Добавить публикацию"}
+            </h2>
           </div>
           <button
             type="button"
@@ -85,18 +140,22 @@ export function CreateAdModal({ isOpen, onClose, onCreated }: CreateAdModalProps
           <div className="grid grid-cols-2 gap-2 bg-gray-100 p-1 rounded-xl text-xs font-semibold">
             <button
               type="button"
-              onClick={() => setType('ad')}
+              onClick={() => setType("ad")}
               className={`py-2 rounded-lg transition cursor-pointer ${
-                type === 'ad' ? 'bg-white text-indigo-600 shadow-2xs' : 'text-gray-600'
+                type === "ad"
+                  ? "bg-white text-indigo-600 shadow-2xs"
+                  : "text-gray-600"
               }`}
             >
               Объявление / Вакансия
             </button>
             <button
               type="button"
-              onClick={() => setType('test')}
+              onClick={() => setType("test")}
               className={`py-2 rounded-lg transition cursor-pointer ${
-                type === 'test' ? 'bg-white text-indigo-600 shadow-2xs' : 'text-gray-600'
+                type === "test"
+                  ? "bg-white text-indigo-600 shadow-2xs"
+                  : "text-gray-600"
               }`}
             >
               HR Тест / Курс
@@ -104,7 +163,9 @@ export function CreateAdModal({ isOpen, onClose, onCreated }: CreateAdModalProps
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">Название *</label>
+            <label className="block text-xs font-semibold text-gray-600 mb-1">
+              Название *
+            </label>
             <input
               type="text"
               required
@@ -117,7 +178,9 @@ export function CreateAdModal({ isOpen, onClose, onCreated }: CreateAdModalProps
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">Категория</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">
+                Категория
+              </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
@@ -126,14 +189,18 @@ export function CreateAdModal({ isOpen, onClose, onCreated }: CreateAdModalProps
                 <option value="Работа">Работа</option>
                 <option value="Недвижимость">Недвижимость</option>
                 <option value="Транспорт">Транспорт</option>
-                <option value="Такси/Грузоперевозки">Такси/Грузоперевозки</option>
+                <option value="Такси/Грузоперевозки">
+                  Такси/Грузоперевозки
+                </option>
                 <option value="Вакансии">Вакансии</option>
               </select>
             </div>
 
-            {type === 'ad' && (
+            {type === "ad" && (
               <div>
-                <label className="block text-xs font-semibold text-gray-600 mb-1">Цена / Зарплата (₽)</label>
+                <label className="block text-xs font-semibold text-gray-600 mb-1">
+                  Цена / Зарплата (₽)
+                </label>
                 <input
                   type="number"
                   value={price}
@@ -147,7 +214,9 @@ export function CreateAdModal({ isOpen, onClose, onCreated }: CreateAdModalProps
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">Город</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">
+                Город
+              </label>
               <input
                 type="text"
                 value={city}
@@ -156,7 +225,9 @@ export function CreateAdModal({ isOpen, onClose, onCreated }: CreateAdModalProps
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">Метро / Район</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">
+                Метро / Район
+              </label>
               <input
                 type="text"
                 value={metro}
@@ -169,7 +240,9 @@ export function CreateAdModal({ isOpen, onClose, onCreated }: CreateAdModalProps
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">Имя контакта</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">
+                Имя контакта
+              </label>
               <input
                 type="text"
                 value={authorName}
@@ -179,7 +252,9 @@ export function CreateAdModal({ isOpen, onClose, onCreated }: CreateAdModalProps
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">Телефон</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">
+                Телефон
+              </label>
               <input
                 type="text"
                 value={authorPhone}
@@ -191,16 +266,17 @@ export function CreateAdModal({ isOpen, onClose, onCreated }: CreateAdModalProps
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">Описание</label>
+            <label className="block text-xs font-semibold text-gray-600 mb-1">
+              Описание
+            </label>
             <textarea
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Опишите условия работы, требования или детали объявления..."
+              placeholder="Опишите условия работы или детали объявления..."
               className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
-
           <div className="flex items-center justify-end gap-2.5 pt-2">
             <button
               type="button"
@@ -214,7 +290,11 @@ export function CreateAdModal({ isOpen, onClose, onCreated }: CreateAdModalProps
               disabled={submitting}
               className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold transition cursor-pointer"
             >
-              {submitting ? 'Публикуем...' : 'Опубликовать'}
+              {submitting
+                ? "Сохраняем..."
+                : isEdit
+                  ? "Сохранить изменения"
+                  : "Опубликовать"}
             </button>
           </div>
         </form>

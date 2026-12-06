@@ -110,7 +110,6 @@ export function HomeView() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      {/* 1. Белый блок поиска с рабочими фильтрами */}
       <section className="bg-white rounded-3xl p-6 sm:p-7 border border-gray-100 shadow-xs space-y-5">
         <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
           Онлайн-платформа по поиску работы в Москве!
@@ -153,8 +152,6 @@ export function HomeView() {
                 Подключенные
               </button>
             </div>
-
-            {/* Селект 1: Фильтрация по категории */}
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
@@ -167,8 +164,6 @@ export function HomeView() {
               <option value="Такси/Грузоперевозки">Такси/Грузоперевозки</option>
               <option value="Вакансии">Вакансии</option>
             </select>
-
-            {/* Селект 2: Фильтрация по формату */}
             <select
               value={selectedFormat}
               onChange={(e) =>
@@ -183,8 +178,6 @@ export function HomeView() {
           </div>
         </div>
       </section>
-
-      {/* 2. Квадратные карточки направлений */}
       <section className="relative">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {DIRECTIONS.map((dir) => {
@@ -220,8 +213,6 @@ export function HomeView() {
           <ChevronRight className="w-5 h-5" />
         </Link>
       </section>
-
-      {/* 3. Промо-карточки */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {PROMO_CARDS.map((card) => (
           <Link
@@ -241,8 +232,6 @@ export function HomeView() {
           </Link>
         ))}
       </section>
-
-      {/* 4. Нижняя сетка карточек */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-gray-900">
@@ -301,14 +290,15 @@ export function HomeView() {
       <CreateAdModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onCreated={(createdAd) => setAds((prev) => [createdAd, ...prev])}
+        onSaved={(savedAd) => setAds((prev) => [savedAd, ...prev])}
       />
+
       <AuthModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
         onSuccess={(profile) => {
           loginOrRegister(profile);
-          setIsModalOpen(true); // Сразу открываем создание объявления после входа!
+          setIsModalOpen(true);
         }}
         requireForPost={true}
       />
