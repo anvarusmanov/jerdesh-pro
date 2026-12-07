@@ -141,6 +141,17 @@ export function Header() {
             )}
           </div>
         </div>
+        <div className="flex md:hidden items-center justify-around border-t border-gray-100 py-2 px-4 text-xs font-medium text-gray-600 bg-white">
+          <Link href="/catalog" className="hover:text-indigo-600">
+            Каталог
+          </Link>
+          <Link href="/catalog?type=test" className="hover:text-indigo-600">
+            HR Кабинет
+          </Link>
+          <Link href="/catalog?tab=learning" className="hover:text-indigo-600">
+            Избранное
+          </Link>
+        </div>
       </header>
 
       <AuthModal
